@@ -190,20 +190,6 @@ const PAGES = {
         ${eventsHtml(EVENTS, true)}`;
     },
   },
-  all: {
-    nav: "Print the full brief",
-    render: () => `<p class="eyebrow">${esc(BRIEF.issued)}</p><h1>${esc(BRIEF.title)}</h1>
-      <div class="toolbar no-print"><button data-action="print">Print</button></div>
-      <p class="lead">${esc(BRIEF.intro)}</p>
-      <h1 class="sec">The situation</h1>${blocksToHtml(SITUATION)}
-      <h1 class="sec">The two hotels at a glance</h1>${blocksToHtml(HOTELS)}
-      <h1 class="sec">How this works</h1>${blocksToHtml(HOW)}${milestonesHtml()}
-      ${PROBLEMS.map((pr) => `<h1 class="sec">Problem ${pr.n} pack: ${esc(pr.title.toLowerCase())}</h1>${blocksToHtml(pr.blocks)}`).join("")}
-      <h1 class="sec">Stakeholder cards</h1><p>${esc(STAKEHOLDER_INTRO)}</p>
-      ${tableHtml(["Card", "Who", "What they say", "Power", "Interest", "Problems"], STAKEHOLDERS.map((s) => [s.id, s.who + (s.role ? ", " + s.role : ""), `"${s.says}"`, s.power, s.interest, stakeholderProblems(s)]))}
-      <h1 class="sec">Your brief</h1>${blocksToHtml(YOUR_BRIEF)}
-      <h1 class="sec">Test events</h1><p>${esc(EVENTS_INTRO)}</p>${eventsHtml(EVENTS, true)}`,
-  },
 };
 
 // ---------- nav + router ----------

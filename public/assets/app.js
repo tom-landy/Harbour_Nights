@@ -50,177 +50,10 @@ function tableHtml(head, rows) {
       .join("")}</tbody></table></div>`;
 }
 
-// ---------- markdown (for pasting into ChatGPT) ----------
-function blocksToMd(blocks, level = 3) {
-  const hashes = "#".repeat(level);
-  return blocks
-    .map((b) => {
-      switch (b.type) {
-        case "p":
-          return b.label ? `**${b.label}:** ${b.text}` : b.text;
-        case "h":
-          return `${hashes} ${b.text}`;
-        case "h3":
-          return `${hashes}# ${b.text}`;
-        case "ul":
-          return b.items.map((i) => `- ${i}`).join("\n");
-        case "ol":
-          return b.items.map((i, n) => `${n + 1}. ${i}`).join("\n");
-        case "note":
-          return `> ${b.text}`;
-        case "table":
-          return tableMd(b.head, b.rows);
-      }
-      return "";
-    })
-    .join("\n\n");
-}
-function tableMd(head, rows) {
-  const cell = (s) => String(s).replace(/\|/g, "\\|");
-  return [
-    `| ${head.map((x) => cell(x || "Measure")).join(" | ")} |`,
-    `| ${head.map(() => "---").join(" | ")} |`,
-    ...rows.map((r) => `| ${r.map(cell).join(" | ")} |`),
-  ].join("\n");
-}
 const stakeholderProblems = (s) => (s.problems === "All" ? "All" : s.problems.join(", "));
-function stakeholdersMd(list) {
-  return tableMd(
-    ["Card", "Who", "What they say", "Power", "Interest", "Problems"],
-    list.map((s) => [s.id, s.who + (s.role ? ", " + s.role : ""), `"${s.says}"`, s.power, s.interest, stakeholderProblems(s)])
-  );
-}
-function milestonesMd(n) {
-  return MILESTONES.filter((m) => n == null || forProblem(m.problems, n))
-    .map((m) => {
-      const d = parseDate(m.date);
-      return `- ${fmt(d)} (${weekLabel(weekOf(d))}): ${m.text}`;
-    })
-    .join("\n");
-}
 const released = () => EVENTS.filter((e) => e.released);
-
-function packMd(n) {
-  const pr = PROBLEMS.find((x) => x.n === n);
-  const evs = released().filter((e) => e.problem === n);
-  return [
-    `# ${BRIEF.title}`,
-    BRIEF.intro,
-    `## The situation`,
-    blocksToMd(SITUATION),
-    `## The two hotels at a glance`,
-    blocksToMd(HOTELS),
-    `## How this works`,
-    blocksToMd(HOW),
-    `## Stakeholder cards`,
-    STAKEHOLDER_INTRO,
-    stakeholdersMd(STAKEHOLDERS),
-    `## Problem ${n} pack: ${pr.title.toLowerCase()}`,
-    blocksToMd(pr.blocks),
-    `## Key dates for Problem ${n}`,
-    `Week 1 starts on Monday ${fmt(W1, { day: "numeric", month: "long", year: "numeric" })}. Weeks run Monday to Sunday.`,
-    milestonesMd(n),
-    `## Your brief`,
-    blocksToMd(YOUR_BRIEF),
-    `## Test events released so far for Problem ${n}`,
-    evs.length ? evs.map((e) => `- Week ${e.week}: ${e.text}`).join("\n") : "None released yet.",
-  ].join("\n\n");
-}
-
-// ---------- JSON ----------
-function tableObjects(b) {
-  const keys = b.head.map((k) => k || "Measure");
-  return b.rows.map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i]])));
-}
-function blocksToJson(blocks) {
-  const out = { text: [], tables: {} };
-  for (const b of blocks) {
-    if (b.type === "table") out.tables[b.id] = tableObjects(b);
-    else if (b.type === "p" || b.type === "note") out.text.push(b.label ? { label: b.label, text: b.text } : { text: b.text });
-  }
-  if (!Object.keys(out.tables).length) delete out.tables;
-  return out;
-}
-function problemJson(pr) {
-  return {
-    problem: pr.n,
-    title: pr.title,
-    deadline: pr.deadline,
-    budget: pr.budget,
-    ...blocksToJson(pr.blocks),
-  };
-}
-function stakeholdersJson(list) {
-  return list.map((s) => ({ card: s.id, who: s.who, role: s.role, says: s.says, power: s.power, interest: s.interest, problems: s.problems }));
-}
-function milestonesJson(n) {
-  return MILESTONES.filter((m) => n == null || forProblem(m.problems, n)).map((m) => ({
-    date: m.date,
-    week: weekOf(parseDate(m.date)),
-    what: m.text,
-  }));
-}
-function fullJson(n) {
-  const base = {
-    title: BRIEF.title,
-    intro: BRIEF.intro,
-    week1Monday: WEEK1_MONDAY,
-    situation: SITUATION.map((b) => b.text),
-    hotels: blocksToJson(HOTELS),
-    problemsOverview: blocksToJson(HOW).tables.problems,
-    stakeholders: stakeholdersJson(STAKEHOLDERS),
-  };
-  if (n == null) {
-    return { ...base, keyDates: milestonesJson(), problems: PROBLEMS.map(problemJson), testEventsReleased: released() };
-  }
-  const pr = PROBLEMS.find((x) => x.n === n);
-  return {
-    ...base,
-    keyDates: milestonesJson(n),
-    problem: problemJson(pr),
-    testEventsReleased: released().filter((e) => e.problem === n).map(({ week, text }) => ({ week, text })),
-  };
-}
-
-// ---------- download / copy ----------
-function download(name, text, type) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: name });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-async function copy(text, btn) {
-  let ok = false;
-  try {
-    await navigator.clipboard.writeText(text);
-    ok = true;
-  } catch {
-    const ta = Object.assign(document.createElement("textarea"), { value: text });
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    ok = document.execCommand("copy");
-    ta.remove();
-  }
-  const old = btn.textContent;
-  btn.textContent = ok ? "Copied" : "Copy failed, use Download";
-  setTimeout(() => (btn.textContent = old), 1800);
-}
-const ACTIONS = {
-  "copy-md": (n, btn) => copy(packMd(n), btn),
-  "dl-md": (n) => download(`harbour-lights-problem-${n}.md`, packMd(n), "text/markdown"),
-  "dl-json": (n) => download(`harbour-lights-problem-${n}.json`, JSON.stringify(fullJson(n), null, 2), "application/json"),
-  "dl-all": () => download("harbour-lights-all.json", JSON.stringify(fullJson(), null, 2), "application/json"),
-  print: () => window.print(),
-};
 document.addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-action]");
-  if (!btn) return;
-  const n = btn.dataset.n ? Number(btn.dataset.n) : null;
-  ACTIONS[btn.dataset.action](n, btn);
+  if (e.target.closest('[data-action="print"]')) window.print();
 });
 
 // ---------- shared fragments ----------
@@ -256,12 +89,7 @@ function eventsHtml(list, showProblem) {
     )
     .join("")}</ul>`;
 }
-const toolbar = (n) => `<div class="toolbar no-print">
-  <button data-action="copy-md" data-n="${n}">Copy pack for ChatGPT</button>
-  <button data-action="dl-md" data-n="${n}">Download as text (.md)</button>
-  <button data-action="dl-json" data-n="${n}">Download data (.json)</button>
-  <button data-action="print">Print</button>
-</div>`;
+const toolbar = () => `<div class="toolbar no-print"><button data-action="print">Print this pack</button></div>`;
 
 // ---------- pages ----------
 const PAGES = {
@@ -279,7 +107,6 @@ const PAGES = {
         <li><a href="#/brief">Your brief</a>: what the app must do, the tools, and what you hand in.</li>
         <li>Check <a href="#/events">Test events</a> during the build. Your teacher releases them one at a time.</li>
       </ol>
-      <p>Each problem page has buttons to copy the whole pack (situation, hotels, stakeholders, your problem and the brief) as text for ChatGPT, or download it as data your app can load.</p>
       <h2>The four problems</h2>
       <div class="pcards">${PROBLEMS.map(
         (pr) => `<a class="pcard" href="#/problem-${pr.n}">
@@ -290,8 +117,8 @@ const PAGES = {
         </a>`
       ).join("")}</div>`,
   },
-  situation: { nav: "The situation", render: () => `<h1>The situation</h1>${blocksToHtml(SITUATION)}` },
-  hotels: { nav: "The two hotels", render: () => `<h1>The two hotels at a glance</h1>${blocksToHtml(HOTELS)}` },
+  situation: { nav: "The situation", render: () => `<p class="eyebrow">June 2027</p><h1>The situation</h1>${blocksToHtml(SITUATION)}` },
+  hotels: { nav: "The two hotels", render: () => `<p class="eyebrow">The two hotels</p><h1>The two hotels at a glance</h1>${blocksToHtml(HOTELS)}` },
   how: {
     nav: "How this works",
     render: () => {
@@ -302,7 +129,7 @@ const PAGES = {
         const ms = MILESTONES.filter((m) => weekOf(parseDate(m.date)) === w).map((m) => m.text).join("; ");
         weeks.push([String(w), fmt(mon), fmt(fri), ms]);
       }
-      return `<h1>How this works</h1>${blocksToHtml(HOW)}
+      return `<p class="eyebrow">13 weeks, four changes</p><h1>How this works</h1>${blocksToHtml(HOW)}
         <h2>Key dates</h2>${milestonesHtml()}
         <h2>Week calendar</h2>
         <p>Week 1 starts on Monday 5 July 2027. Weeks run Monday to Sunday. The calendar runs to the end of December because some targets are measured then.</p>
@@ -311,7 +138,7 @@ const PAGES = {
   },
   stakeholders: {
     nav: "Stakeholder cards",
-    render: () => `<h1>Stakeholder cards</h1>
+    render: () => `<p class="eyebrow">Stakeholders</p><h1>Stakeholder cards</h1>
       <p>${esc(STAKEHOLDER_INTRO)}</p>
       <div class="filter no-print" role="group" aria-label="Filter by problem">
         <span>Show cards for:</span>
@@ -340,7 +167,7 @@ const PAGES = {
           return `<p class="eyebrow">Problem ${pr.n} pack</p>
           <h1>${esc(pr.title)}</h1>
           <div class="chips"><span>Deadline: ${esc(pr.deadline)}</span><span>Budget: ${esc(pr.budget)}</span></div>
-          ${toolbar(pr.n)}
+          ${toolbar()}
           ${blocksToHtml(pr.blocks)}
           <h2>Key dates for this problem</h2>${milestonesHtml(pr.n)}
           <h2>Stakeholders for this problem</h2>
@@ -353,40 +180,18 @@ const PAGES = {
       },
     ])
   ),
-  brief: { nav: "Your brief", render: () => `<h1>Your brief</h1>${blocksToHtml(YOUR_BRIEF)}` },
+  brief: { nav: "Your brief", render: () => `<p class="eyebrow">Your task</p><h1>Your brief</h1>${blocksToHtml(YOUR_BRIEF)}` },
   events: {
     nav: "Test events",
     render: () => {
       const n = released().length;
-      return `<h1>Test events</h1><p>${esc(EVENTS_INTRO)}</p>
+      return `<p class="eyebrow">While you build</p><h1>Test events</h1><p>${esc(EVENTS_INTRO)}</p>
         <p class="callout">${n} of ${EVENTS.length} events released so far.</p>
         ${eventsHtml(EVENTS, true)}`;
     },
   },
-  data: {
-    nav: "Downloads",
-    render: () => `<h1>Downloads</h1>
-      <p>Use these to get the brief into ChatGPT or into your app as starting data. Each problem download includes the situation, the hotels table, all stakeholder cards, your problem pack, the key dates and any test events released for your problem.</p>
-      <div class="dl-grid">${PROBLEMS.map(
-        (pr) => `<div class="dl">
-          <strong>Problem ${pr.n}: ${esc(pr.title)}</strong>
-          <button data-action="copy-md" data-n="${pr.n}">Copy pack for ChatGPT</button>
-          <button data-action="dl-md" data-n="${pr.n}">Download as text (.md)</button>
-          <button data-action="dl-json" data-n="${pr.n}">Download data (.json)</button>
-        </div>`
-      ).join("")}</div>
-      <h2>Everything</h2>
-      <p><button data-action="dl-all">Download all data (.json)</button> &nbsp; <a href="#/all">Full brief on one page (for printing)</a></p>
-      <h2>Tips for using the data in ChatGPT</h2>
-      <ul>
-        <li>Paste the copied pack first, then describe the app you want. Ask ChatGPT to use the figures exactly as given.</li>
-        <li>Check every figure your app shows against this site. Your test log needs one hand-worked check.</li>
-        <li>When a test event is released, come back here, read it, and change the data in your app. Do not paste a new pack over your work.</li>
-      </ul>`,
-  },
   all: {
-    nav: "Full brief (print)",
-    hidden: true,
+    nav: "Print the full brief",
     render: () => `<p class="eyebrow">${esc(BRIEF.issued)}</p><h1>${esc(BRIEF.title)}</h1>
       <div class="toolbar no-print"><button data-action="print">Print</button></div>
       <p class="lead">${esc(BRIEF.intro)}</p>

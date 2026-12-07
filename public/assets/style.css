@@ -1,0 +1,145 @@
+/* Palette and type taken from the light slides of "Harbour Lights: the scenario". */
+:root {
+  --cream: #F7F4EC;      /* page background */
+  --paper: #FDFCF8;      /* cards */
+  --mist: #E6EEF0;       /* alternate light background */
+  --navy: #13293D;       /* headings, table headers */
+  --navy-2: #1D3A54;
+  --ink: #3D4A57;        /* body text */
+  --muted: #6E7A83;
+  --teal: #1F7A8C;       /* eyebrows, numbers, links */
+  --amber: #F2A541;      /* sun accent */
+  --line: #C5C3BC;       /* table rules */
+  --line-soft: #E0E0DB;
+  --blue-soft: #C9D6DF;
+  --nav-w: 270px;
+  --head: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 16px/1.6 var(--body); color: var(--ink); background: var(--cream); }
+a { color: var(--teal); }
+
+/* ---------- header with logo ---------- */
+.topbar {
+  position: fixed; inset: 0 0 auto 0; height: 68px; z-index: 20;
+  display: flex; align-items: center; gap: 14px; padding: 0 24px;
+  background: var(--paper); border-bottom: 1px solid var(--line-soft);
+}
+.topbar::after { /* thin amber horizon line under the header */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px;
+  background: linear-gradient(90deg, var(--amber) 0 120px, var(--teal) 120px 100%);
+}
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand img { display: block; }
+.brand-name { font: 700 22px/1 var(--head); color: var(--navy); letter-spacing: -.01em; }
+.brand-name small { display: block; margin-top: 4px; font: 700 11px/1 var(--body); color: var(--teal); text-transform: uppercase; letter-spacing: .12em; }
+.brand-tag { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--amber); text-transform: uppercase; letter-spacing: .1em; }
+#menu { display: none; }
+
+/* ---------- side nav ---------- */
+#nav {
+  position: fixed; top: 71px; bottom: 0; left: 0; width: var(--nav-w);
+  overflow-y: auto; padding: 18px 12px 40px;
+  background: var(--paper); border-right: 1px solid var(--line-soft);
+}
+#nav a { display: block; padding: 8px 12px; border-radius: 6px; color: var(--navy); text-decoration: none; font-size: 15px; }
+#nav a.sub { padding-left: 20px; font-size: 14px; color: var(--ink); }
+#nav a:hover { background: var(--cream); }
+#nav a.active { background: var(--mist); color: var(--navy); font-weight: 700; box-shadow: inset 3px 0 0 var(--teal); }
+.nav-group { margin: 16px 12px 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--teal); }
+.badge { background: var(--amber); color: var(--navy); border-radius: 10px; padding: 0 7px; font-size: 12px; font-weight: 700; margin-left: 4px; }
+
+/* ---------- content ---------- */
+main { margin-left: var(--nav-w); padding: 104px 56px 80px; max-width: calc(var(--nav-w) + 1000px); }
+h1, h2, h3 { font-family: var(--head); color: var(--navy); font-weight: 700; letter-spacing: -.01em; }
+h1 { font-size: 36px; line-height: 1.15; margin: 0 0 14px; }
+h1.sec { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); font-size: 28px; }
+h2 { font-size: 23px; margin: 36px 0 10px; }
+h3 { font-size: 17px; margin: 22px 0 6px; }
+.eyebrow { margin: 0 0 6px; color: var(--teal); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+.lead { font-size: 18px; }
+p strong { color: var(--navy); }
+.callout { background: var(--navy); color: #fff; padding: 16px 20px; border-radius: 6px; font-size: 17px; }
+
+/* tables: navy header like the "two hotels" slide */
+.table-wrap { overflow-x: auto; margin: 12px 0 18px; background: var(--paper); border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td + td { border-left: 1px solid var(--line); }
+th { background: var(--navy); color: #fff; font-weight: 700; white-space: nowrap; }
+th + th { border-left: 1px solid var(--navy-2); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+button {
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  padding: 7px 14px; border-radius: 6px;
+  border: 1px solid var(--teal); background: var(--paper); color: var(--teal);
+}
+button:hover { background: var(--mist); }
+button.active { background: var(--teal); color: #fff; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.chips span { background: var(--paper); border-radius: 6px; padding: 5px 12px; font-size: 14px; font-weight: 600; color: var(--navy); box-shadow: 0 1px 2px rgba(19,41,61,.08); }
+
+.steps li { margin-bottom: 6px; }
+
+/* problem cards, like the "four problems" slide but on the light palette */
+.pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.pcard {
+  display: flex; flex-direction: column; gap: 4px; padding: 18px;
+  background: var(--paper); border-radius: 8px; box-shadow: 0 1px 3px rgba(19,41,61,.08);
+  color: var(--ink); text-decoration: none; font-size: 14px; border-top: 3px solid var(--teal);
+}
+.pcard strong { font: 700 17px/1.25 var(--head); color: var(--navy); }
+.pcard:hover { border-top-color: var(--amber); }
+.pnum { font: 700 30px/1 var(--head); color: var(--teal); }
+
+/* stakeholder cards, like the "Who's involved" slide */
+.filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 18px; }
+.filter span { color: var(--muted); font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sh { background: var(--paper); border-radius: 8px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(19,41,61,.08); break-inside: avoid; }
+.sh-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.sh-id { font-weight: 700; color: var(--teal); letter-spacing: .06em; }
+.sh h3 { margin: 6px 0 0; }
+.sh-role { font-size: 14px; color: var(--muted); }
+.sh blockquote { margin: 10px 0 12px; color: var(--navy); }
+.sh-pi { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 10px; }
+.lvl-high { background: var(--navy); color: #fff; }
+.lvl-medium { background: var(--blue-soft); color: var(--navy); }
+.lvl-low { background: var(--mist); color: var(--ink); }
+
+/* test events */
+.events { list-style: none; padding: 0; }
+.ev { padding: 12px 16px; border-radius: 6px; margin-bottom: 8px; background: var(--paper); box-shadow: 0 1px 2px rgba(19,41,61,.06); }
+.ev.off { color: var(--muted); background: transparent; box-shadow: none; border: 1px dashed var(--line); }
+.ev.on { border-left: 4px solid var(--amber); color: var(--navy); }
+.ev-wk { display: block; font-size: 12px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2px; }
+.ev.off .ev-wk { color: var(--muted); }
+
+@media (max-width: 860px) {
+  .topbar { padding: 0 14px; }
+  #menu { display: block; order: 3; margin-left: auto; }
+  .brand-tag { display: none; }
+  #nav { transform: translateX(-100%); transition: transform .2s; z-index: 15; box-shadow: 4px 0 16px rgba(0,0,0,.1); }
+  body.nav-open #nav { transform: none; }
+  main { margin-left: 0; padding: 92px 16px 60px; }
+  h1 { font-size: 28px; }
+}
+
+@media print {
+  .no-print, #nav, .brand-tag { display: none !important; }
+  .topbar { position: static; height: auto; padding: 0 0 10px; border: 0; background: none; }
+  .topbar::after { display: none; }
+  body { background: #fff; font-size: 11pt; }
+  main { margin: 0; padding: 12px 0 0; max-width: none; }
+  .table-wrap { overflow: visible; }
+  th { background: var(--navy) !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  tr, .sh, .ev { break-inside: avoid; }
+  h1.sec { break-before: page; border: 0; }
+  a { color: inherit; text-decoration: none; }
+}

@@ -1,0 +1,13 @@
+# Render Blueprint: static site, no build step.
+# In Render: New > Blueprint > pick this repo. Render reads this file.
+services:
+  - type: web
+    name: harbour-lights-brief
+    runtime: static
+    buildCommand: echo "No build step"
+    staticPublishPath: ./public
+    headers:
+      # Revalidate on every load so a released test event shows straight away.
+      - path: /*
+        name: Cache-Control
+        value: no-cache

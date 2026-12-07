@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Harbour Lights">
+  <defs>
+    <clipPath id="c"><circle cx="32" cy="32" r="30"/></clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="#E6EEF0"/>
+  <g clip-path="url(#c)">
+    <circle cx="32" cy="34" r="15" fill="#F2A541"/>
+    <rect x="0" y="36" width="64" height="28" fill="#13293D"/>
+    <path d="M0 37 q8 -5 16 0 t16 0 t16 0 t16 0 v5 h-64z" fill="#1F7A8C"/>
+    <path d="M6 46 q5 -3 10 0 t10 0" stroke="#F2A541" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M30 52 q5 -3 10 0 t10 0" stroke="#F2A541" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M14 57 q4 -2.5 8 0" stroke="#F7F4EC" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".5"/>
+  </g>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="#13293D" stroke-width="2.5"/>
+</svg>
